@@ -1,37 +1,43 @@
-name: Daily Blog Publisher
-
+name: WorldPulse Daily News
 on:
   workflow_dispatch:
   schedule:
-    - cron: "30 1 * * *"
-
+    - cron: '30 1 * * *'
 permissions:
   contents: write
-
+  pages: write
+  id-token: write
+concurrency:
+  group: worldpulse-pages
+  cancel-in-progress: false
 jobs:
   publish:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-
-      - name: Generate blog
-        env:
-          WORLDPULSEBLOG: ${{ secrets.WORLDPULSEBLOG }}
-        run: python publish-1.py
-
-      - name: Commit and push
+          python-version: '3.12'
+      - uses: actions/configure-pages@v5
+      - run: python scripts/publish.py
+      - name: Verify ownership file
+        run: test -f docs/googlec546b9ac8cd81742.html
+      - name: Preserve generated editions
         run: |
-          git config user.name "WorldPulse Bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add index.html .nojekyll
-          git status --short
-          if git diff --cached --quiet; then
-            echo "No changes to publish"
-          else
-            git commit -m "Publish $(date -u +%F)"
-            git push
+          git config user.name 'WorldPulse Publisher'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f docs
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish WorldPulse daily edition'
+            git push origin HEAD:main
           fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - uses: actions/deploy-pages@v4
+        id: deployment

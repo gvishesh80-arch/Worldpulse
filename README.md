@@ -1,2 +1,10 @@
-# Worldpulse
-A daily news blog on geopolitics artificial intelligence and all top news
+# WorldPulse 2.0
+
+## Install
+Back up the existing repository. Extract this ZIP and copy its contents into the repository root on main, including hidden .github directory. Replace .github/workflows/daily-publish.yml and scripts/publish.py. Disable other publishing workflows to avoid competing deployments. Keep existing docs only if reviewed; remove obsolete pages and scripts. Set Settings > Pages > Source to GitHub Actions. Allow the workflow to write repository contents (branch protection must permit its archive commit). Run WorldPulse Daily News manually from main. Inspect all steps and open the deployment URL. Scheduled time is 01:30 UTC (07:00 IST), subject to GitHub delays and inactivity rules. No API key needed. Existing WORLDPULSEBLOG secret is unused.
+
+## Local review
+Python 3.12, standard library only. Run `python -m unittest discover -s tests -v`, `node --check assets/app.js`, then `python scripts/publish.py` with network access. Serve docs with `python -m http.server 8000 --directory docs`. For another domain set SITE_URL in the workflow environment and regenerate. The archive is preserved through commits to main. The same day's edition is overwritten on rerun.
+
+## Codex review checklist
+Check RSS endpoint availability, feed reuse rights, date parsing, selection, HTML escaping, mobile and keyboard behavior, archive persistence, repository permissions, Pages settings and canonical URLs. Review dependency action tags and pin to verified commit SHAs if desired. Test live publishing on a staging repository before production. The tests use fixtures, not live feeds. The publisher selects up to 20 headlines from the last 48 hours, not necessarily 20 every day. No AI-generated news or copied full articles. Decorative category artwork is CSS, not news photography. Search covers the open edition; archive lists dates. Sharing uses the original source URL. No analytics, advertising, newsletter, translation or payment integration is active. Review the sample explainer and policy pages, and replace the contact method if necessary. Confirm publisher terms and choose hosting that permits intended commercial use before monetizing. GitHub Pages has restrictions on commercial use. No revenue or approval is guaranteed.

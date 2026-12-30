@@ -1,53 +1,43 @@
-
 name: WorldPulse Daily News
-
 on:
   workflow_dispatch:
   schedule:
     - cron: '30 1 * * *'
-
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
-
 concurrency:
   group: worldpulse-pages
   cancel-in-progress: false
-
 jobs:
   publish:
     runs-on: ubuntu-latest
-
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Generate WorldPulse news
-        run: python scripts/publish.py
-
-      - name: Copy Google verification file
+      - uses: actions/configure-pages@v5
+      - run: python scripts/publish.py
+      - name: Verify ownership file
+        run: test -f docs/googlec546b9ac8cd81742.html
+      - name: Preserve generated editions
         run: |
-          cp googlec546b9ac8cd81742.html docs/
-          test -f docs/googlec546b9ac8cd81742.html
-
-      - name: Upload website
-        uses: actions/upload-pages-artifact@v3
+          git config user.name 'WorldPulse Publisher'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f docs
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish WorldPulse daily edition'
+            git push origin HEAD:main
+          fi
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
-
-      - name: Deploy website
-        uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v4
         id: deployment

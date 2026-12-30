@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>WorldPulse</title>
+  <rect width="64" height="64" rx="12" fill="#142238"/>
+  <text x="32" y="41"
+        text-anchor="middle"
+        font-family="Georgia, serif"
+        font-size="28"
+        font-weight="bold">
+    <tspan fill="#ffffff">W</tspan><tspan fill="#ff8297">P</tspan>
+  </text>
+  <rect x="12" y="49" width="40" height="3"
+        rx="1.5" fill="#ff8297"/>
+</svg>

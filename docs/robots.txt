@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://gvishesh80-arch.github.io/Worldpulse/sitemap.xml

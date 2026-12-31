@@ -1,0 +1,67 @@
+name: WorldPulse Emergency Recovery
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type RESTORE to back up main and restore the previous site'
+        required: true
+        type: string
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: worldpulse-pages
+  cancel-in-progress: false
+jobs:
+  recover:
+    if: ${{ github.ref == 'refs/heads/main' && inputs.confirm == 'RESTORE' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+      - name: Back up current repository and restore selected directories
+        shell: bash
+        run: |
+          set -euo pipefail
+          old=4ce56e86903bcd5c7392618bd80340dadfbaa40a
+          git cat-file -e "$old^{commit}"
+          git merge-base --is-ancestor "$old" HEAD
+          backup="backup/pre-recovery-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git push origin "HEAD:refs/heads/$backup"
+          echo "Backup branch: $backup" >> "$GITHUB_STEP_SUMMARY"
+          git restore --source="$old" --staged --worktree -- assets content scripts docs
+          test -f docs/googlec546b9ac8cd81742.html
+          test -f docs/editions/2026-12-30.html
+          test -f docs/editions/2026-12-31.html
+          test ! -e docs/assets/account.js
+          test ! -e docs/assets/account-config.js
+          test ! -e docs/login.html
+          test ! -e docs/subscribe.html
+          git diff --cached --stat
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test restored code
+        run: |
+          python -m unittest discover -s tests -v
+          node --check assets/app.js
+      - name: Commit recovery without rewriting history
+        run: |
+          git config user.name 'WorldPulse Recovery'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --cached --quiet; then
+            git commit -m 'Restore pre-authentication WorldPulse website'
+            git push origin HEAD:main
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - uses: actions/deploy-pages@v4
+        id: deployment

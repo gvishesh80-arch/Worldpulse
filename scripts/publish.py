@@ -21,6 +21,11 @@ def valid_url(value):
     try:
         p=urlsplit(value); return p.scheme=='https' and bool(p.hostname) and not p.username and not p.password
     except ValueError: return False
+PUBLISHER_HOSTS={'BBC': ('bbc.co.uk','bbc.com'), 'The Hindu': ('thehindu.com',), 'Al Jazeera': ('aljazeera.com',)}
+def publisher_url(value,source):
+    if not valid_url(value): return False
+    host=urlsplit(value).hostname.lower().rstrip('.')
+    return any(host in (domain,'www.'+domain) for domain in PUBLISHER_HOSTS.get(source,()))
 def parse_feed(blob,category,source):
     if b'<!DOCTYPE' in blob.upper() or b'<!ENTITY' in blob.upper(): raise ValueError('DTD forbidden')
     rows=[]
@@ -30,7 +35,7 @@ def parse_feed(blob,category,source):
             date=email.utils.parsedate_to_datetime(item.findtext('pubDate') or '')
             if date.tzinfo is None: date=date.replace(tzinfo=UTC)
         except (ValueError,TypeError,OverflowError): continue
-        if title and valid_url(link): rows.append(dict(title=title,link=link,category=classify(title,link,category),source=source,date=date.astimezone(UTC).isoformat()))
+        if title and publisher_url(link,source): rows.append(dict(title=title,link=link,category=classify(title,link,category),source=source,date=date.astimezone(UTC).isoformat()))
     return rows
 def classify(title,link,category):
     if category not in ('World','India','Asia'): return category

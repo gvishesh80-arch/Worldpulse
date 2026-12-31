@@ -24,7 +24,13 @@ jobs:
         with:
           python-version: '3.12'
       - uses: actions/configure-pages@v5
+      - name: Test publisher
+        run: |
+          python -m unittest discover -s tests -v
+          node --check assets/app.js
       - run: python scripts/publish.py
+      - name: Validate public files
+        run: python scripts/check_site.py
       - name: Verify ownership file
         run: test -f docs/googlec546b9ac8cd81742.html
       - name: Preserve generated editions
